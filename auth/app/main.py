@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.api.v1 import auth_controller
 
-app = FastAPI(title="My FastAPI Project")
+app = FastAPI(title="DTS - Auth")
 
 pref = "/api/v1"
 
