@@ -7,13 +7,9 @@ from app.crud.order_crud import add_order, get_all_user_orders
 from app.dao.order_dao import get_current_order
 from app.dao.shipment_legs_dao import get_shipment_legs
 from app.crud.order_items_crud import add_order_item
-from app.utils.permissions import can_place_order, tracking_permissions
 
 
-def place_order(db: Session, user_id: uuid.UUID, user_role: str, order_data: OrderBody) -> dict:
-    if user_role not in can_place_order:
-        raise HTTPException(status_code=401, detail="Invalid person to place the order")
-    
+def place_order(db: Session, user_id: uuid.UUID, order_data: OrderBody) -> dict:
     if order_data.initial_pickup == order_data.final_drop:
         raise HTTPException(status_code=400, detail="Initial pickup and final drop cannot be same")
     
@@ -37,9 +33,7 @@ def place_order(db: Session, user_id: uuid.UUID, user_role: str, order_data: Ord
     }
     
     
-def get_order_history(db: Session, user_id: uuid.UUID, user_role: str) -> list:
-    if user_role not in can_place_order:
-        raise HTTPException(status_code=401, detail="Invalid role to access")
+def get_order_history(db: Session, user_id: uuid.UUID) -> list:
     
     orders = get_all_user_orders(db, user_id)
     
@@ -57,9 +51,7 @@ def get_order_history(db: Session, user_id: uuid.UUID, user_role: str) -> list:
     return history
 
 
-def track_order(db: Session, user_id: uuid.UUID, user_role: str, order_id: uuid.UUID) -> list:
-    if user_role not in tracking_permissions:
-        raise HTTPException(status_code=401, detail="Invalid role to access")
+def track_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> list:
     
     current_order = get_current_order(db, user_id, order_id)
     

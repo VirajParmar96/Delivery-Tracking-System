@@ -1,7 +1,12 @@
 import time
+from fastapi import HTTPException
 import requests
+import httpx
 from functools import wraps
 from app.utils.logger import error_log
+
+employee_roles = ["admin", "manager", "driver"]
+
 
 def retry(func,retries=3):
     """if any exception occurs then, it will retry 3 times with some delay
@@ -47,3 +52,28 @@ def response(status: int, data: any, message: str) -> dict:
         "data": data,
         "message": message
     }
+    
+    
+
+AUTH_SERVICE_URL = "http://127.0.0.1:8001/api/v1"
+
+def use_auth_service(payload: dict, endpoint: str, method: str) -> dict:
+
+    try:
+        with httpx.Client() as client:
+            response = client.request(
+                method=method,
+                url = f"{AUTH_SERVICE_URL}{endpoint}", 
+                json=payload)
+            
+            # Check if the Auth service returned an error
+            if response.status_code != 200:
+                raise HTTPException(
+                    status_code=response.status_code, 
+                    detail=f"Auth service error: {response.text}"
+                )
+            
+            return response.json()
+            
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=503, detail=f"Auth service unreachable: {exc}")

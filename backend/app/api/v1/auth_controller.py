@@ -8,7 +8,7 @@ from app.database.session import get_db
 router = APIRouter()
 
 @router.get("/auth", tags=["Auth"])
-@authenticate
+@authenticate(allowed_roles=["admin", "manager", "driver", "customer"])
 async def auth_current_user(db: Annotated[Session, Depends(get_db)],
                    access_token: str,
                 #    user_info: dict = Depends(verify_token),
@@ -40,7 +40,7 @@ async def auth_current_user(db: Annotated[Session, Depends(get_db)],
                 "role": user_data["data"]["role"],
                 "permission": user_data["data"]["permission"]
                 },
-            "message": "Successfully accessed all users data"
+            "message": "Successfully accessed user's data"
         }
     except HTTPException:
         raise # Let other error pass through this

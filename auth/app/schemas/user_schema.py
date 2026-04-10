@@ -1,10 +1,10 @@
 import uuid
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserBody(BaseModel):
     email: EmailStr
-    contact_no: str = "+91 0000000000"
+    contact_number: str
     first_name: str
     last_name: str
 
@@ -17,7 +17,7 @@ class UserOut(UserBody):
     
 class UserUpdateBody(BaseModel):
     user_id: uuid.UUID
-    contact_no: str = "+91 0000000000"
+    contact_number: str
     first_name: str
     last_name: str
     

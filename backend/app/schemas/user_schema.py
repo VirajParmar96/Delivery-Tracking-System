@@ -1,21 +1,13 @@
 import uuid
 from pydantic import BaseModel, ConfigDict, EmailStr
 
-
-class UserBody(BaseModel):
-    first_name: str
-    last_name: str
-    email: EmailStr
-    password: str
-    contact_no: str = "+91 0000000000"
-    
     
 class UserUpdateBody(BaseModel):
-    contact_no: str = "+91 0000000000"
+    contact_number: str = "+91 0000000000"
     first_name: str
     last_name: str
     
-class UserUpdateIn(UserUpdateBody):
+class BackendUserUpdateIn(UserUpdateBody):
     password: str
     
 class UserUpdateOut(UserUpdateBody):

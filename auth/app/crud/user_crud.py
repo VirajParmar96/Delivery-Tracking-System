@@ -1,6 +1,6 @@
 import uuid
 from requests import Session
-from sqlalchemy import Select, and_, update
+from sqlalchemy import Select, update, delete
 from app.models import User
 
 
@@ -52,8 +52,45 @@ def get_user_by_id(db: Session, user_id: uuid.UUID) -> User:
     return db.execute(stmt).scalars().first()
 
 
-def update_user(db, user_id, first_name, last_name, password_hash, contact_number) -> User:
+def update_user(db: Session, user_id: uuid.UUID, first_name: str, last_name: str, password_hash: str, contact_number: str) -> User:
+    """soft update the details of the user
+
+    Args:
+        db (Session): database instance
+        user_id (uuid.UUID): unique id of the user
+        first_name (str): first name of the user
+        last_name (str): last name of the user
+        password_hash (str): hashed password of the user
+        contact_number (str): phone number of the user
+
+    Returns:
+        User: current user instance
+    """
     stmt = update(User).where(User.user_id==user_id).values(first_name=first_name, last_name=last_name, password_hash=password_hash, contact_number=contact_number, updated_by=user_id)
+    db.execute(stmt)
+    db.commit()
+    
+    user = get_user_by_id(db, user_id)
+    
+    return user
+
+
+def update_complete_user(db: Session, user_id: uuid.UUID, first_name: str, last_name: str, password_hash: str, contact_number: str, email: str) -> User:
+    """hard update the details of the user
+
+    Args:
+        db (Session): database instance
+        user_id (uuid.UUID): unique id of the user
+        first_name (str): first name of the user
+        last_name (str): last name of the user
+        password_hash (str): hashed password of the user
+        contact_number (str): phone number of the user
+        email (str): email of the user
+
+    Returns:
+        User: current user instance
+    """
+    stmt = update(User).where(User.user_id==user_id).values(first_name=first_name, last_name=last_name, password_hash=password_hash, contact_number=contact_number, updated_by=user_id, email=email)
     db.execute(stmt)
     db.commit()
     
@@ -72,6 +109,18 @@ def update_user_status(db: Session, user_id: uuid.UUID, status: bool):
         status (bool): is active status of the user
     """
     stmt = update(User).where(User.user_id==user_id).values(is_active=status)
+    db.execute(stmt)
+    db.commit()
+    
+    
+def delete_user(db: Session, user_id: uuid.UUID):
+    """delete the current user
+
+    Args:
+        db (Session): database instance
+        user_id (uuid.UUID): unique id of the user
+    """
+    stmt = delete(User).where(User.user_id == user_id)
     db.execute(stmt)
     db.commit()
 
