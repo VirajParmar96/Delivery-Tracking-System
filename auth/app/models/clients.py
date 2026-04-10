@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
 class Client(Base):
     __tablename__ = "clients"
+    __table_args__ = {"schema": "auth"}
     
     clients_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, primary_key=True, default=uuid.uuid4)
     client_name: Mapped[String] = mapped_column(String(30))

@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database.session import Base
-from app.models import User, Project, Task, AuthUser, RefreshToken
+from app.models import Office, Vehicle, UserVehicle, Route, Trip, RouteOffice, OrderItem, ShipmentLeg
 from app.core.config import get_app_config
 
 # this is the Alembic Config object, which provides
@@ -53,6 +53,17 @@ def run_migrations_offline():
 
     with context.begin_transaction():
         context.run_migrations()
+        
+
+
+# added this to solve error
+def include_object(obj, name, type_, reflected, compare_to):
+    # List tables that are managed by OTHER services here
+    ignored_tables = ['user_roles', 'users', 'permissions', 'role_permissions', 'clients', 'alembic_version', 'roles', 'tokens'] 
+    
+    if type_ == "table" and name in ignored_tables:
+        return False
+    return True
 
 
 def run_migrations_online():
@@ -74,7 +85,12 @@ def run_migrations_online():
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=True,
+            include_object=include_object,
+            version_table_schema="backend", 
+            version_table='alembic_version_backend'
         )
 
         with context.begin_transaction():

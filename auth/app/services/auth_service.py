@@ -187,17 +187,19 @@ def get_current_active_client(current_client: Annotated[Client, Depends(get_curr
         raise HTTPException(status_code=400, detail="Inactive client")
     return current_client
 
-def create_user(db: Session, email: str, password: str, contact_no: str) -> User:
+def create_user(db: Session, email: str, first_name: str, last_name: str, password: str, contact_no: str) -> User:
     """creates new user and adds it to the database
 
     Args:
         db (Session): database instance
         email (str): email of the user
+        first_name (str): first name of the user
+        last_name (str): last name of the user
         contact_no (str): phone number of the user
         password (str): plain password of the user
 
     Raises:
-        HTTPException: _description_
+        HTTPException: if the user already exist
 
     Returns:
         User: details of the user
@@ -206,7 +208,11 @@ def create_user(db: Session, email: str, password: str, contact_no: str) -> User
         raise HTTPException(status_code=409, detail="User with same email already exist")
     
     hash_password = get_hashed_password(password)
-    user = add_user(db, email, hash_password, contact_no)
+    user = add_user(db, first_name, last_name, email, hash_password, contact_no)
+    
+    # assign default role to user
+    default_role = get_role(db, role="customer")
+    add_user_role(db, user.user_id, default_role.role_id)
     return user
 
 def create_client(db: Session, client_name: str, client_secret: str, redirect_url:str) -> Client:
@@ -432,6 +438,8 @@ def get_user_by_token(db: Session, access_token: str) -> dict:
     
     return {
         "user_id": token_data.user_id,
+        "user_first_name": user.first_name,
+        "user_last_name": user.last_name,
         "client_id": token_data.client_id,
         "role": role,
         "permission": permission

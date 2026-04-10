@@ -53,6 +53,16 @@ def run_migrations_offline():
 
     with context.begin_transaction():
         context.run_migrations()
+        
+        
+# added this to solve error
+def include_object(obj, name, type_, reflected, compare_to):
+    # List tables that are managed by OTHER services here
+    ignored_tables = ['vehicles', 'offices', 'user_vehicles', 'trips', 'orders', 'order_items', 'shipment_legs', 'routes', 'user_offices', 'routes_office'] 
+    
+    if type_ == "table" and name in ignored_tables:
+        return False
+    return True
 
 
 def run_migrations_online():
@@ -74,7 +84,12 @@ def run_migrations_online():
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection, 
+            target_metadata=target_metadata,
+            include_schemas=True,
+            include_object=include_object,
+            version_table_schema="auth", 
+            # version_table='alembic_version_auth'
         )
 
         with context.begin_transaction():

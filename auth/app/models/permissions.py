@@ -8,6 +8,7 @@ if TYPE_CHECKING:
 
 class Permission(Base):
     __tablename__ = "permissions"
+    __table_args__ = {"schema": "auth"}
     
     permissions_id: Mapped[Integer] = mapped_column(Integer, primary_key=True)
     name: Mapped[String] = mapped_column(String, nullable=False)
