@@ -3,10 +3,10 @@ import uuid
 from sqlalchemy import Column, Float, ForeignKey, String, DateTime, types
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.session import Base
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 if TYPE_CHECKING:
-    from app.models import Office, UserVehicle
+    from app.models import Office, UserVehicle, Trip
 
 class Vehicle(Base):
     __tablename__ = "vehicles"
@@ -23,5 +23,6 @@ class Vehicle(Base):
     updated_at = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(types.Uuid)
     
-    Office: Mapped["Office"] = relationship(back_populates="vehicle")
+    office: Mapped["Office"] = relationship(back_populates="vehicle")
     user_vehicle: Mapped["UserVehicle"] = relationship(back_populates="vehicle")
+    trip: Mapped[List["Trip"]] = relationship(back_populates="vehicle")

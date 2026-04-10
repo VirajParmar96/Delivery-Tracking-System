@@ -19,6 +19,6 @@ class Trip(Base):
     status: Mapped[String] = mapped_column(String, default="scheduled")
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(types.Uuid)
     
-    vehicle: Mapped[List["Vehicle"]] = relationship(back_populates="trip")
-    user_office: Mapped[List["UserOffice"]] = relationship(back_populates="trip")
+    vehicle: Mapped["Vehicle"] = relationship(back_populates="trip")
+    # user_office: Mapped[List["UserOffice"]] = relationship(back_populates="trip")
     shipment_leg: Mapped[List["ShipmentLeg"]] = relationship(back_populates="trip")

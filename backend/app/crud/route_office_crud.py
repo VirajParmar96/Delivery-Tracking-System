@@ -1,8 +1,8 @@
 import uuid
-from pytest import Session
+from requests import Session
 from sqlalchemy import Select, delete, update, and_
 
-from backend.app.models.offices import RouteOffice
+from app.models import RouteOffice
 
 
 def add_route_office(db: Session, route_id: uuid.UUID, office_id: uuid.UUID, office_sequence: int, distance_km: float) -> RouteOffice:
@@ -17,6 +17,11 @@ def add_route_office(db: Session, route_id: uuid.UUID, office_id: uuid.UUID, off
 def get_route_office(db: Session, route_id: uuid.UUID, office_id: uuid.UUID) -> RouteOffice:
     stmt = Select(RouteOffice).where(and_(RouteOffice.route_id == route_id, office_id=office_id))
     return db.execute(stmt).scalars().first()
+
+
+def get_all_route_office(db: Session):
+    stmt = Select(RouteOffice)
+    return db.execute(stmt).scalars().all()
 
 
 def update_route_office(db: Session, route_id: uuid.UUID, office_id: uuid.UUID, office_sequence: int, distance_km: float):

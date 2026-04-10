@@ -20,5 +20,17 @@ class ShipmentLeg(Base):
     status: Mapped[String] = mapped_column(String)
     
     order: Mapped["Order"] = relationship(back_populates="shipment_leg")
-    tip: Mapped["Trip"] = relationship(back_populates="shipment_leg")
-    office: Mapped["Office"] = relationship(back_populates="shipment_leg")
+    trip: Mapped["Trip"] = relationship(back_populates="shipment_leg")
+    # office: Mapped["Office"] = relationship(back_populates="shipment_leg")
+    
+    # Resolve ambiguity with explicit foreign keys
+    load_office: Mapped["Office"] = relationship(
+        "Office", 
+        foreign_keys=[load_office_id], 
+        back_populates="load_legs"
+    )
+    unload_office: Mapped["Office"] = relationship(
+        "Office", 
+        foreign_keys=[unload_office_id], 
+        back_populates="unload_legs"
+    )

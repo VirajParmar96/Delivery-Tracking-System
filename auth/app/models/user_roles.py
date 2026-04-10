@@ -9,9 +9,10 @@ if TYPE_CHECKING:
 
 class UserRole(Base):
     __tablename__="user_roles"
+    __table_args__ = {"schema": "auth"}
     
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
-    role_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roles.role_id"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth.users.user_id"), primary_key=True)
+    role_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth.roles.role_id"), primary_key=True)
     
     user: Mapped["User"] = relationship(back_populates="user_role")
     role: Mapped["Role"] = relationship(back_populates="user_role")

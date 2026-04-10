@@ -11,8 +11,12 @@ if TYPE_CHECKING:
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = {"schema": "auth"}
+    # __table_args__ = {"schema": "public"}
     
     user_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, primary_key=True, default=uuid.uuid4)
+    first_name: Mapped[String] = mapped_column(String, nullable=True)
+    last_name: Mapped[String] = mapped_column(String, nullable=True)
     email: Mapped[EmailStr] = mapped_column(String, nullable=False, unique=True)
     password_hash: Mapped[String] = mapped_column(String, nullable=False)
     contact_number: Mapped[String] = mapped_column(String, nullable=False)

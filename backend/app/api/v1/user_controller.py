@@ -1,45 +1,81 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException
+import uuid
+from fastapi import APIRouter, Depends, HTTPException, Query
 from requests import Session
 from app.utils.auth_helper import authenticate
+from app.utils.helpers import response
+from app.utils.logger import log_args_and_response
 from app.database.session import get_db
+from app.schemas.order_schema import OrderBody
+from app.services.order_service import place_order, get_order_history, track_order
+from app.services.user_service import update_user
+from app.schemas.user_schema import UserUpdateIn
 
 
 router = APIRouter()
 
-@router.post("/auth/user", tags=["Auth"])
+@router.post("/customer/send-delivery", tags=["Customer"])
 @authenticate
-async def auth_all_users(db: Annotated[Session, Depends(get_db)],
+@log_args_and_response
+async def place_a_delivery(db: Annotated[Session, Depends(get_db)],
+                   order_details: OrderBody,
+                   
                    access_token: str,
-                #    user_info: dict = Depends(verify_token),
-                   user_data: dict = None
+                   user_data = Query(None, include_in_schema=False),
                    ) -> dict:
-    """validates the role and permission and generate the details of all users if authorized
-
-    Args:
-        db (Annotated[Session, Depends): database instance
-        access_token (str): access token as input
-        user_data (dict, optional): user data. Defaults to None.
-
-    Raises:
-        HTTPException: server side exception
-
-    Returns:
-        dict: list of all the users
-    """
-    # return {1:user_data["data"]["role"]}
     try:
-        # users = get_all_user_details(db, user_data["data"]["role"], user_data["data"]["permission"])
-        return{
-            "status": 200,
-            "data": {
-                "user_id": user_data["data"]["user_id"],
-                "client_id": user_data["data"]["client_id"],
-                "role": user_data["data"]["role"],
-                "permission": user_data["data"]["permission"]
-                },
-            "message": "Successfully accessed all users data"
-        }
+        order = place_order(db, user_data["data"]["user_id"], user_data["data"]["role"], order_details)
+        return response(200, order, "Your order is placed successfully")
+    except HTTPException:
+        raise # Let other error pass through this
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+    
+    
+@router.get("/customer/track-order/{order_id}", tags=["Customer"])
+@authenticate
+@log_args_and_response
+async def track_your_order(db: Annotated[Session, Depends(get_db)],
+                           order_id: uuid.UUID,
+                           access_token: str,
+                           user_data = Query(None, include_in_schema=False),
+                           ) -> dict:
+    try:
+        history = track_order(db, user_data["data"]["user_id"], user_data["data"]["role"], order_id)
+        return response(200, history, "Order track fetched successfully")
+    except HTTPException:
+        raise # Let other error pass through this
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+    
+    
+@router.get("/customer/history", tags=["Customer"])
+@authenticate
+@log_args_and_response
+async def show_history(db: Annotated[Session, Depends(get_db)],
+                       access_token: str,
+                       user_data = Query(None, include_in_schema=False),
+                       ) -> dict:
+    try:
+        history = get_order_history(db, user_data["data"]["user_id"], user_data["data"]["role"])
+        return response(200, history, "Order history fetched successfully")
+    except HTTPException:
+        raise # Let other error pass through this
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+    
+    
+@router.put("/customer/edit", tags=["Customer"])
+@authenticate
+@log_args_and_response
+async def edit_your_information(new_data: UserUpdateIn,  
+                        access_token: str,
+                        user_data = Query(None, include_in_schema=False),
+                        ) -> dict:
+    
+    try:
+        new_user = update_user(user_data["data"]["user_id"], new_data)
+        return new_user
     except HTTPException:
         raise # Let other error pass through this
     except Exception as e:

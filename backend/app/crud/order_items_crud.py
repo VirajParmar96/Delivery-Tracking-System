@@ -1,8 +1,8 @@
 import uuid
-from pytest import Session
+from requests import Session
 from sqlalchemy import Select, delete, update
 
-from backend.app.models.offices import OrderItem
+from app.models import OrderItem
 
 
 def add_order_item(db: Session, order_id: uuid.UUID, weight_kg: float,  dimensions: str, description: str) -> OrderItem:
@@ -17,6 +17,11 @@ def add_order_item(db: Session, order_id: uuid.UUID, weight_kg: float,  dimensio
 def get_order_item(db: Session, item_id: uuid.UUID) -> OrderItem:
     stmt = Select(OrderItem).where(OrderItem.item_id == item_id)
     return db.execute(stmt).scalars().first()
+
+
+def get_all_order_item(db: Session):
+    stmt = Select(OrderItem)
+    return db.execute(stmt).scalars().all()
 
 
 def update_order_item(db: Session, item_id: uuid.UUID, order_id: uuid.UUID, weight_kg: float,  dimensions: str, description: str):

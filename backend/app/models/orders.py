@@ -21,6 +21,16 @@ class Order(Base):
     updated_at = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(types.Uuid)
     
-    office: Mapped["Office"] = relationship(back_populates="order")
+    # office: Mapped["Office"] = relationship(back_populates="order")
+    pickup_office: Mapped["Office"] = relationship(
+        "Office", 
+        foreign_keys=[initial_pickup], 
+        back_populates="pickup_orders"
+    )
+    drop_office: Mapped["Office"] = relationship(
+        "Office", 
+        foreign_keys=[final_drop], 
+        back_populates="drop_orders"
+    )
     order_item: Mapped["OrderItem"] = relationship(back_populates="order")
     shipment_leg: Mapped[List["ShipmentLeg"]] = relationship(back_populates="order")

@@ -35,7 +35,7 @@ def register_user(db: Annotated[Session, Depends(get_db)], user: UserIn) -> dict
         dict: status code, data, message
     """
     try:
-        user = create_user(db, user.email, user.password, user.contact_no)
+        user = create_user(db, user.email, user.last_name, user.last_name, user.password, user.contact_no)
         return response(200, UserOut.model_validate(user), "User registered successfully")
     except HTTPException:
         raise # Let other error pass through this

@@ -4,7 +4,7 @@ from sqlalchemy import Select, and_, update
 from app.models import User
 
 
-def add_user(db: Session, email: str, hash_password: str, contact_no: str) -> User:
+def add_user(db: Session, first_name: str, last_name: str, email: str, hash_password: str, contact_no: str) -> User:
     """add new user to the database
 
     Args:
@@ -16,7 +16,7 @@ def add_user(db: Session, email: str, hash_password: str, contact_no: str) -> Us
     Returns:
         User: details of the user
     """
-    user = User(email=email, password_hash=hash_password, contact_number=contact_no)
+    user = User(first_name=first_name, last_name=last_name, email=email, password_hash=hash_password, contact_number=contact_no)
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -50,6 +50,16 @@ def get_user_by_id(db: Session, user_id: uuid.UUID) -> User:
     """
     stmt = Select(User).where(User.user_id==user_id)
     return db.execute(stmt).scalars().first()
+
+
+def update_user(db, user_id, first_name, last_name, password_hash, contact_number) -> User:
+    stmt = update(User).where(User.user_id==user_id).values(first_name=first_name, last_name=last_name, password_hash=password_hash, contact_number=contact_number, updated_by=user_id)
+    db.execute(stmt)
+    db.commit()
+    
+    user = get_user_by_id(db, user_id)
+    
+    return user
 
 
 

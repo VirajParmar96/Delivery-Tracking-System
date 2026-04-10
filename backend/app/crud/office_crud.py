@@ -1,8 +1,8 @@
 import uuid
-from pytest import Session
+from requests import Session
 from sqlalchemy import Select, delete, update
 
-from backend.app.models.offices import Office
+from app.models import Office
 
 
 def add_office(db: Session, latitude: float, longitude: float, address: str, city: str, postal_code: int, updated_by: uuid.UUID) -> Office:
@@ -17,6 +17,11 @@ def add_office(db: Session, latitude: float, longitude: float, address: str, cit
 def get_office(db: Session, office_id: uuid.UUID) -> Office:
     stmt = Select(Office).where(Office.office_id==office_id)
     return db.execute(stmt).scalars().first()
+
+
+def get_all_office(db: Session):
+    stmt = Select(Office)
+    return db.execute(stmt).scalars().all()
 
 
 def update_office(db: Session, office_id: uuid.UUID, latitude: float, longitude: float, address: str, city: str, postal_code: int, updated_by: uuid.UUID):

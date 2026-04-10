@@ -11,10 +11,11 @@ if TYPE_CHECKING:
 
 class Token(Base):
     __tablename__="tokens"
+    __table_args__ = {"schema": "auth"}
     
     token_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, primary_key=True, default=uuid.uuid4)
-    user_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, ForeignKey("users.user_id"))
-    client_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, ForeignKey("clients.clients_id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, ForeignKey("auth.users.user_id"))
+    client_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, ForeignKey("auth.clients.clients_id"))
     access_token: Mapped[String] = mapped_column(String, nullable=False)
     refresh_token: Mapped[String] = mapped_column(String, nullable=False)
     expires_at = Column(DateTime)

@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 class Role(Base):
     __tablename__ = "roles"
+    __table_args__ = {"schema": "auth"}
     
     role_id: Mapped[uuid.UUID] = mapped_column(types.Uuid, primary_key=True, default=uuid.uuid4)
     name: Mapped[String] = mapped_column(String, nullable=False)
