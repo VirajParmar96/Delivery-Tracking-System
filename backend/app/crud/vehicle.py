@@ -30,6 +30,9 @@ def update_vehicle(db: Session, vehicle_id: uuid.UUID, number: str, type: str, s
     db.execute(stmt)
     db.commit()
     
+    new_details = get_vehicle(db, vehicle_id)
+    return new_details
+    
     
 def delete_vehicle(db: Session, vehicle_id: uuid.UUID):
     stmt = delete(Vehicle).where(Vehicle.vehicle_id == vehicle_id)

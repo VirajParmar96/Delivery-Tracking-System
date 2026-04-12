@@ -4,8 +4,9 @@ from fastapi import HTTPException
 from requests import Session
 from app.schemas.vehicle_schema import VehicleBody, VehicleUpdateIn
 from app.dao.vehicle_dao import get_vehicle_by_number
-from app.crud.vehicle import add_vehicle, get_all_vehicle, get_vehicle, update_vehicle
+from app.crud.vehicle import add_vehicle, delete_vehicle, get_all_vehicle, get_vehicle, update_vehicle
 from app.crud.office_crud import get_office
+from app.utils.helpers import response
 
 
 def add_vehicle_details(db: Session, vehicle_details: VehicleBody, user_id: uuid.UUID):
@@ -51,14 +52,16 @@ def get_vehicle_details(db: Session, vehicle_id: uuid.UUID):
     return vehicle
 
 
-def update_vehicle_details(db: Session, vehicle: VehicleUpdateIn, user_id):
-    vehicle = get_vehicle(db, vehicle.vehicle_id)
+def update_vehicle_details(db: Session, new_details: VehicleUpdateIn, user_id):
+    
+    
+    vehicle = get_vehicle(db, new_details.vehicle_id)
     
     if not vehicle:
         raise HTTPException(status_code=404, detail="Invalid vehicle_id")
     
     # check if the vehicle number is assigned to other vehicle or not
-    vehicle_no_check = get_vehicle_by_number(db, vehicle.number)
+    vehicle_no_check = get_vehicle_by_number(db, new_details.number)
     if not vehicle_no_check:
         pass
     elif vehicle_no_check.vehicle_id != vehicle.vehicle_id:
@@ -66,6 +69,21 @@ def update_vehicle_details(db: Session, vehicle: VehicleUpdateIn, user_id):
     
     updated_at = datetime.datetime.now()
     
-    new_details = update_vehicle(db, vehicle.vehicle_id, vehicle.number, vehicle.type, vehicle.status, vehicle.current_location, vehicle.latitude, vehicle.longitude, vehicle.weight_capacity_kg, updated_at, user_id)
+    new_details = update_vehicle(db, new_details.vehicle_id, new_details.number, new_details.type, new_details.status, new_details.current_location, new_details.latitude, new_details.longitude, new_details.weight_capacity_kg, updated_at, user_id)
     
     return new_details
+
+
+def remove_vehicle(db: Session, vehicle_id: uuid.UUID):
+    vehicle = get_vehicle(db, vehicle_id)
+    
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Invalid vehicle_id")
+    
+    
+    try:
+        delete_vehicle(db, vehicle_id)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+    
+    return response(200, None, "Vehicle removed successfully")
