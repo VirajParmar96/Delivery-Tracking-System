@@ -19,6 +19,7 @@ class Vehicle(Base):
     current_location:  Mapped[uuid.UUID] = mapped_column(ForeignKey("backend.offices.office_id"))
     latitude: Mapped[Float] = mapped_column(Float)
     longitude: Mapped[Float] = mapped_column(Float)
+    weight_capacity_kg: Mapped[Optional[Float]] = mapped_column(Float)
     created_at = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
     updated_at = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(types.Uuid)

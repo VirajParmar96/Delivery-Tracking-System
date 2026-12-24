@@ -13,7 +13,7 @@ class RouteOffice(Base):
     
     route_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("backend.routes.route_id"), primary_key=True)
     office_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("backend.offices.office_id"), primary_key=True)
-    office_sequence: Mapped[Integer] = mapped_column(Integer)
+    office_sequence: Mapped[Integer] = mapped_column(Integer, primary_key=True)
     distance_km: Mapped[Float] = mapped_column(Float)
     
     route: Mapped["Route"] = relationship(back_populates="route_office")

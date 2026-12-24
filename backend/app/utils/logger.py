@@ -11,7 +11,7 @@ def log_args_and_response(func):
     def wrapper(*args, **kwargs):
         
         # stores logs in access.log file
-        logging.basicConfig(filename="app/logs/access.log",
+        logging.basicConfig(filename="app\\logs\\access.log",
                             format='%(asctime)s %(levelname)s: %(message)s',
                             filemode='w')
         

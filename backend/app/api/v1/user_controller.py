@@ -9,13 +9,13 @@ from app.database.session import get_db
 from app.schemas.order_schema import OrderBody
 from app.services.order_service import place_order, get_order_history, track_order
 from app.services.user_service import update_user
-from app.schemas.user_schema import UserUpdateIn
+from app.schemas.user_schema import BackendUserUpdateIn
 
 
 router = APIRouter()
 
 @router.post("/customer/send-delivery", tags=["Customer"])
-@authenticate
+@authenticate(allowed_roles=["customer"])
 @log_args_and_response
 async def place_a_delivery(db: Annotated[Session, Depends(get_db)],
                    order_details: OrderBody,
@@ -24,7 +24,7 @@ async def place_a_delivery(db: Annotated[Session, Depends(get_db)],
                    user_data = Query(None, include_in_schema=False),
                    ) -> dict:
     try:
-        order = place_order(db, user_data["data"]["user_id"], user_data["data"]["role"], order_details)
+        order = place_order(db, user_data["data"]["user_id"], order_details)
         return response(200, order, "Your order is placed successfully")
     except HTTPException:
         raise # Let other error pass through this
@@ -33,7 +33,7 @@ async def place_a_delivery(db: Annotated[Session, Depends(get_db)],
     
     
 @router.get("/customer/track-order/{order_id}", tags=["Customer"])
-@authenticate
+@authenticate(allowed_roles=["customer", "admin", "manager"])
 @log_args_and_response
 async def track_your_order(db: Annotated[Session, Depends(get_db)],
                            order_id: uuid.UUID,
@@ -41,7 +41,7 @@ async def track_your_order(db: Annotated[Session, Depends(get_db)],
                            user_data = Query(None, include_in_schema=False),
                            ) -> dict:
     try:
-        history = track_order(db, user_data["data"]["user_id"], user_data["data"]["role"], order_id)
+        history = track_order(db, user_data["data"]["user_id"], order_id)
         return response(200, history, "Order track fetched successfully")
     except HTTPException:
         raise # Let other error pass through this
@@ -50,14 +50,14 @@ async def track_your_order(db: Annotated[Session, Depends(get_db)],
     
     
 @router.get("/customer/history", tags=["Customer"])
-@authenticate
+@authenticate(allowed_roles=["customer", "admin", "manager"])
 @log_args_and_response
 async def show_history(db: Annotated[Session, Depends(get_db)],
                        access_token: str,
                        user_data = Query(None, include_in_schema=False),
                        ) -> dict:
     try:
-        history = get_order_history(db, user_data["data"]["user_id"], user_data["data"]["role"])
+        history = get_order_history(db, user_data["data"]["user_id"])
         return response(200, history, "Order history fetched successfully")
     except HTTPException:
         raise # Let other error pass through this
@@ -66,9 +66,9 @@ async def show_history(db: Annotated[Session, Depends(get_db)],
     
     
 @router.put("/customer/edit", tags=["Customer"])
-@authenticate
+@authenticate(allowed_roles=["customer"])
 @log_args_and_response
-async def edit_your_information(new_data: UserUpdateIn,  
+async def edit_your_information(new_data: BackendUserUpdateIn,  
                         access_token: str,
                         user_data = Query(None, include_in_schema=False),
                         ) -> dict:
