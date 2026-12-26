@@ -16,6 +16,18 @@ security = HTTPBasic(auto_error=False)
 
 @router.post("/employees/add", tags=["Employee"])
 def add_new_employee(db: Annotated[Session, Depends(get_db)], employee: EmployeeIn):
+    """Registers a new employee
+
+    Args:
+        db (Annotated[Session, Depends): Database instance
+        employee (EmployeeIn): Employee details to be added
+
+    Raises:
+        HTTPException: unexpected server-side errors
+
+    Returns:
+        dict: employee details
+    """
     try:
         new_employee = add_employee(db, employee)
         return response(200, EmployeeOut.model_validate(new_employee), "Employee added successfully")
@@ -29,6 +41,18 @@ def add_new_employee(db: Annotated[Session, Depends(get_db)], employee: Employee
     
 @router.put("/employees/edit", tags=["Employee"])
 async def edit_employee_information(db: Annotated[Session, Depends(get_db)], new_data: EmployeeUpdateIn) -> dict:
+    """Edit details of the existing employee
+
+    Args:
+        db (Annotated[Session, Depends): Database instance
+        new_data (EmployeeUpdateIn): New details of the employee to be updated
+
+    Raises:
+        HTTPException: unexpected server-side errors
+
+    Returns:
+        dict: Updated employee details
+    """
     try:
         new_employee = update_employee(db, new_data)
         return response(200, EmployeeOut.model_validate(new_employee), "Employee updated successfully")
@@ -40,6 +64,18 @@ async def edit_employee_information(db: Annotated[Session, Depends(get_db)], new
     
 @router.delete("/employees/delete/{user_id}", tags=["Employee"])
 async def remove_employee_information(db: Annotated[Session, Depends(get_db)], user_id: uuid.UUID) -> dict:
+    """Delete an existing employee details
+
+    Args:
+        db (Annotated[Session, Depends): Database instance
+        user_id (uuid.UUID): UUID of the employee to be deleted
+
+    Raises:
+        HTTPException: unexpected server-side errors
+
+    Returns:
+        dict: success status code and message
+    """
     print(user_id)
     try:
         delete_employee(db, user_id)

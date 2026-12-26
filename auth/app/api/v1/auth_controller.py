@@ -49,7 +49,7 @@ def login_user(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     creds: Annotated[Optional[HTTPBasicCredentials], Depends(security)],
     db: Annotated[Session,Depends(get_db)]) -> Token:
-    """Authenticates the user and returns access and refresh tokens with type
+    """Authenticates the user and returns access token and refresh token with type
 
     Args:
         form_data (Annotated[OAuth2PasswordRequestForm, Depends): collects input data
