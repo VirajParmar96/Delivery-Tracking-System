@@ -58,7 +58,7 @@ def run_migrations_offline():
 # added this to solve error
 def include_object(obj, name, type_, reflected, compare_to):
     # List tables that are managed by OTHER services here
-    ignored_tables = ['vehicles', 'offices', 'user_vehicles', 'trips', 'orders', 'order_items', 'shipment_legs', 'routes', 'user_offices', 'routes_office'] 
+    ignored_tables = ['vehicles', 'offices', 'user_vehicles', 'trips', 'orders', 'order_items', 'shipment_legs', 'routes', 'user_offices', 'routes_offices'] 
     
     if type_ == "table" and name in ignored_tables:
         return False
