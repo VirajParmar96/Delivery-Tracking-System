@@ -618,6 +618,7 @@ def assign_role_permission(current_user: User, db: Session, role_id: uuid.UUID, 
     role_permission = get_role_and_permission(db, role_id)
     
     if role_permission is None:                       # if user_id doesn't exist in table
+        print("this")
         add_role_permission(db, role_id, permission_id)
     else:
         update_role_permission(db, role_permission, permission_id) # if user_id exist in table the update
