@@ -31,15 +31,15 @@ def add_employee(db: Session, emp_data: EmployeeIn) -> User:
     if get_user(db, emp_data.email):
         raise HTTPException(status_code=409, detail="User with same email already exist")
     
-    default_role = get_role(db, emp_data.role)
-    if not default_role:
+    existing_role = get_role(db, emp_data.role)
+    if not existing_role:
         raise HTTPException(status_code=404, detail="Given role doesn't exist")
-    
-    # update the role of the user
-    add_user_role(db, emp_data.user_id, default_role.role_id)
     
     hash_password = get_hashed_password(emp_data.password)
     employee = add_user(db, emp_data.first_name, emp_data.last_name, emp_data.email, hash_password, emp_data.contact_number)
+    
+    # update the role of the user
+    add_user_role(db, employee.user_id, existing_role.role_id)
     
     return employee
 
