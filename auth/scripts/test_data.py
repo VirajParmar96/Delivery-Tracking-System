@@ -42,8 +42,6 @@ if __name__ == "__main__":
     add_user_role(db, customer.user_id, customer_role.role_id)
     print("user roles added successfully")
     
-    add_client(db, "admin_portal", "client@123", "http://localhost:8000/admin/callback")
-    add_client(db, "manager_portal", "client@123", "http://localhost:8000/manager/callback")
-    add_client(db, "driver_portal", "client@123", "http://localhost:8000/driver/callback")
-    add_client(db, "customer_portal", "client@123", "http://localhost:8000/customer/callback")
+    add_client(db, "dts_web_portal", "client@123", "[https://app.dts.local/auth/callback](https://app.dts.local/auth/callback)")
+    add_client(db, "dts-backend-api", "client@123", "null")
     print("client portals added successfully")
