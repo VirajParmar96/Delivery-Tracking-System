@@ -1,17 +1,16 @@
-from typing import Annotated
-from requests import Session
-from fastapi import Depends
+# run this script form auth directory : python -m scripts.test_data
 
 from app.database.session import get_db
-from auth.app.crud.client_crud import add_client
-from auth.app.crud.role_crud import create_role
-from auth.app.crud.user_crud import add_user
-from auth.app.crud.user_role_crud import add_user_role
-from auth.app.crud.permission_crud import create_permission
-from auth.app.crud.role_permission_crud import add_role_permission
+from app.crud.client_crud import add_client
+from app.crud.role_crud import create_role
+from app.crud.user_crud import add_user
+from app.crud.user_role_crud import add_user_role
+from app.crud.permission_crud import create_permission
+from app.crud.role_permission_crud import add_role_permission
 
 if __name__ == "__main__":
-    db: Annotated[Session, Depends(get_db)]
+    # db: Annotated[Session, Depends(get_db)]
+    db = next(get_db())
     print("connected to database")
     
     admin_role = create_role(db, "admin", "Admin role with all permissions")
@@ -24,10 +23,10 @@ if __name__ == "__main__":
     read_permission = create_permission(db, "read")
     print("permissions created successfully")
     
-    add_role_permission(db, admin_role.role_id, write_permission.permission_id)
-    add_role_permission(db, manager_role.role_id, write_permission.permission_id)
-    add_role_permission(db, driver_role.role_id, read_permission.permission_id)
-    add_role_permission(db, customer_role.role_id, read_permission.permission_id)
+    add_role_permission(db, admin_role.role_id, write_permission.permissions_id)
+    add_role_permission(db, manager_role.role_id, write_permission.permissions_id)
+    add_role_permission(db, driver_role.role_id, read_permission.permissions_id)
+    add_role_permission(db, customer_role.role_id, read_permission.permissions_id)
     print("role permissions added successfully")
 
     admin = add_user(db, "admin", "admin", "admin@gmail.com", "admin@123", "0000000001")
