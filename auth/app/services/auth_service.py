@@ -272,7 +272,7 @@ def user_login(db: Session, email: str, password: str, client_id: uuid.UUID, cli
     # update user status
     update_user_status(db, user.user_id, status=True)
     # update client status
-    update_client_status(db, client.clients_id, status=True)
+    # update_client_status(db, client.clients_id, status=True)
     
     return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
 
@@ -365,7 +365,7 @@ def logout_user(db: Session, user_id: uuid.UUID, client_id: uuid.UUID, refresh_t
     # update user status
     update_user_status(db, user_id, status=False)
     # update client status
-    update_client_status(db, client_id, status=False)
+    # update_client_status(db, client_id, status=False)
     
     
 def get_user_details(current_user: User, current_client: Client) -> dict:
