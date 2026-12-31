@@ -15,7 +15,7 @@ from app.schemas.user_schema import BackendUserUpdateIn
 router = APIRouter()
 
 @router.post("/customer/send-delivery", tags=["Customer"])
-@authenticate(allowed_roles=["customer"])
+@authenticate(allowed_roles=["customer", "admin", "manager"])
 @log_args_and_response
 async def place_a_delivery(db: Annotated[Session, Depends(get_db)],
                    order_details: OrderBody,
