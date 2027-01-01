@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from requests import Session
 from app.schemas.vehicle_schema import VehicleBody, VehicleUpdateIn
 from app.dao.vehicle_dao import get_vehicle_by_number
-from app.crud.vehicle import add_vehicle, delete_vehicle, get_all_vehicle, get_vehicle, update_vehicle
+from app.crud.vehicle import add_vehicle, delete_vehicle, get_all_vehicle, get_vehicle, update_vehicle, update_vehicle_status, update_vehicle_location, update_vehicle_coordinates
 from app.crud.office_crud import get_office
 from app.utils.helpers import response
 
@@ -73,6 +73,44 @@ def update_vehicle_details(db: Session, new_details: VehicleUpdateIn, user_id):
     
     return new_details
 
+def change_vehicle_status(db: Session, vehicle_id: uuid.UUID, status: str, user_id: uuid.UUID) -> dict:
+    vehicle = get_vehicle(db, vehicle_id)
+    
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Invalid vehicle_id")
+    
+    updated_at = datetime.datetime.now()
+    
+    updated_vehicle = update_vehicle_status(db, vehicle_id, status, updated_at, user_id)
+
+    return updated_vehicle
+
+def change_vehicle_location(db: Session, vehicle_id: uuid.UUID, office_id: uuid.UUID, user_id: uuid.UUID) -> dict:
+    vehicle = get_vehicle(db, vehicle_id)
+    
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Invalid vehicle_id")
+    
+    if not get_office(db, office_id):
+        raise HTTPException(status_code=404, detail="Invalid office_id")
+    
+    updated_at = datetime.datetime.now()
+    
+    updated_vehicle = update_vehicle_location(db, vehicle_id, office_id, updated_at, user_id)
+
+    return updated_vehicle
+
+def change_vehicle_coordinates(db: Session, vehicle_id: uuid.UUID, latitude: float, longitude: float, user_id: uuid.UUID) -> dict:
+    vehicle = get_vehicle(db, vehicle_id)
+    
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Invalid vehicle_id")
+    
+    updated_at = datetime.datetime.now()
+    
+    updated_vehicle = update_vehicle_coordinates(db, vehicle_id, latitude, longitude, updated_at, user_id)
+
+    return updated_vehicle
 
 def remove_vehicle(db: Session, vehicle_id: uuid.UUID):
     vehicle = get_vehicle(db, vehicle_id)

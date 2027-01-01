@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from app.schemas.employee_schema import EmployeeIn
 from requests import Session
 
-from app.crud.role_crud import get_role
+from app.crud.role_crud import get_role, get_role_by_id
 from app.crud.user_crud import add_user, delete_user, get_user, get_user_by_id, update_complete_user
 from app.crud.user_role_crud import add_user_role, delete_user_role, get_user_and_role, update_user_role
 from app.models.users import User
@@ -42,6 +42,38 @@ def add_employee(db: Session, emp_data: EmployeeIn) -> User:
     add_user_role(db, employee.user_id, existing_role.role_id)
     
     return employee
+
+def get_employee_detail(db: Session, employee_id: uuid.UUID) -> dict:
+    """fetches the details of an existing employee
+
+    Args:
+        db (Session): database instance
+        employee_id (uuid.UUID): unique id of the employee
+
+    Raises:
+        HTTPException: if the employee doesn't exist
+
+    Returns:
+        dict: details of the employee
+    """
+    employee = get_user_by_id(db, employee_id)
+    
+    if not employee:
+        raise HTTPException(status_code=404, detail="User with this id doesn't exist")
+    user_role = get_user_and_role(db, employee.user_id)
+    role = get_role_by_id(db, user_role.role_id).name
+    
+    if role not in ["manager", "admin", "driver"]:
+        raise HTTPException(status_code=404, detail="User with this id is not an employee")
+    
+    return {
+        "user_id": employee.user_id,
+        "first_name": employee.first_name,
+        "last_name": employee.last_name,
+        "email": employee.email,
+        "contact_number": employee.contact_number,
+        "role": role
+    }
 
 
 def update_employee(db: Session, emp: EmployeeIn) -> User:

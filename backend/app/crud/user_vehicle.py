@@ -19,6 +19,11 @@ def get_user_vehicle(db: Session, user_id: uuid.UUID, vehicle_id: uuid.UUID) -> 
     return db.execute(stmt).scalars().first()
 
 
+def get_user_vehicle_by_user_id(db: Session, user_id: uuid.UUID) -> UserVehicle:
+    stmt = Select(UserVehicle).where(UserVehicle.user_id == user_id)
+    return db.execute(stmt).scalars().all()
+
+
 def get_all_user_vehicle(db: Session):
     stmt = Select(UserVehicle)
     return db.execute(stmt).scalars().all()

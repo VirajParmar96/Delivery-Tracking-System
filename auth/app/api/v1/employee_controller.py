@@ -6,7 +6,7 @@ from requests import Session
 
 from app.database.session import get_db
 from app.utils.helper import response
-from app.services.employee_service import add_employee, update_employee, delete_employee
+from app.services.employee_service import add_employee, update_employee, delete_employee, get_employee_detail
 from app.schemas.employee_schema import EmployeeIn, EmployeeOut, EmployeeUpdateIn
 
 
@@ -37,6 +37,28 @@ def add_new_employee(db: Annotated[Session, Depends(get_db)], employee: Employee
         # for unexpected server-side errors
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
     
+
+@router.get("/employees/{user_id}", tags=["Employee"]) 
+def get_employee_details(db: Annotated[Session, Depends(get_db)], user_id: uuid.UUID):
+    """Fetches details of an existing employee
+
+    Args:
+        db (Annotated[Session, Depends): Database instance
+        user_id (uuid.UUID): UUID of the employee to be fetched
+
+    Raises:
+        HTTPException: unexpected server-side errors
+
+    Returns:
+        dict: employee details
+    """
+    try:
+        employee = get_employee_detail(db, user_id)
+        return response(200, employee, "Employee fetched successfully")
+    except HTTPException:
+        raise # Let other error pass through this
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")   
     
     
 @router.put("/employees/edit", tags=["Employee"])

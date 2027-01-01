@@ -20,6 +20,11 @@ def get_trip(db: Session, trip_id: uuid.UUID) -> Trip:
     return db.execute(stmt).scalars().first()
 
 
+def get_ongoing_trips(db: Session, vehicle_id: uuid.UUID, status: str):
+    stmt = Select(Trip).where(Trip.vehicle_id == vehicle_id, Trip.status == status)
+    return db.execute(stmt).scalars().all()
+
+
 def get_all_trip(db: Session):
     stmt = Select(Trip)
     return db.execute(stmt).scalars().all()

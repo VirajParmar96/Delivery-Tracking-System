@@ -16,7 +16,7 @@ class Trip(Base):
     route_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("backend.routes.route_id"))
     vehicle_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("backend.vehicles.vehicle_id"))
     departure_time = Column(DateTime)
-    status: Mapped[String] = mapped_column(String, default="scheduled")
+    status: Mapped[String] = mapped_column(String, default="assigned")
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(types.Uuid)
     
     vehicle: Mapped["Vehicle"] = relationship(back_populates="trip")
