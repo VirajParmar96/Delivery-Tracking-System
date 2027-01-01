@@ -32,7 +32,30 @@ def update_vehicle(db: Session, vehicle_id: uuid.UUID, number: str, type: str, s
     
     new_details = get_vehicle(db, vehicle_id)
     return new_details
+
+def update_vehicle_status(db: Session, vehicle_id: uuid.UUID, status: str, updated_at: datetime, updated_by: uuid.UUID):
+    stmt = update(Vehicle).where(Vehicle.vehicle_id == vehicle_id).values(status=status, updated_at=updated_at, updated_by=updated_by)
+    db.execute(stmt)
+    db.commit()
     
+    new_details = get_vehicle(db, vehicle_id)
+    return new_details
+
+def update_vehicle_location(db: Session, vehicle_id: uuid.UUID, office_id: uuid.UUID, updated_at: datetime, updated_by: uuid.UUID):
+    stmt = update(Vehicle).where(Vehicle.vehicle_id == vehicle_id).values(current_location=office_id, updated_at=updated_at, updated_by=updated_by)
+    db.execute(stmt)
+    db.commit()
+    
+    new_details = get_vehicle(db, vehicle_id)
+    return new_details
+
+def update_vehicle_coordinates(db: Session, vehicle_id: uuid.UUID, latitude: float, longitude: float, updated_at: datetime, updated_by: uuid.UUID):
+    stmt = update(Vehicle).where(Vehicle.vehicle_id == vehicle_id).values(latitude=latitude, longitude=longitude, updated_at=updated_at, updated_by=updated_by)
+    db.execute(stmt)
+    db.commit()
+    
+    new_details = get_vehicle(db, vehicle_id)
+    return new_details
     
 def delete_vehicle(db: Session, vehicle_id: uuid.UUID):
     stmt = delete(Vehicle).where(Vehicle.vehicle_id == vehicle_id)

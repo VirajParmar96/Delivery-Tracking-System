@@ -1,13 +1,17 @@
-# import uuid
-# from fastapi import APIRouter, HTTPException, Query
+import uuid
+from fastapi import APIRouter, Depends, HTTPException, Query
+from requests import Session
+from typing import Annotated
 
-# from app.schemas.employee_schema import EmployeeIn, EmployeeUpdateIn
-# from app.services.employee_service import add_employee, update_employee, delete_employee
-# from app.utils.auth_helper import authenticate
-# from app.utils.logger import log_args_and_response
+from app.database.session import get_db
+from app.schemas.employee_schema import EmployeeIn, EmployeeUpdateIn
+from app.services.employee_service import assign_vehicle
+from app.utils.auth_helper import authenticate
+from app.utils.logger import log_args_and_response
+from app.utils.helpers import response
 
 
-# router = APIRouter()
+router = APIRouter()
 
 # @router.post("/manager/employees/add", tags=["Manager"])
 # @authenticate(allowed_roles=["admin", "manager"])
@@ -57,6 +61,24 @@
 #         raise # Let other error pass through this
 #     except Exception as e:
 #         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+    
+@router.post("/manager/assign-vehicle", tags=["Manager"])
+@authenticate(allowed_roles=["admin", "manager"])
+@log_args_and_response
+async def assign_vehicle_to_driver(db: Annotated[Session, Depends(get_db)],
+                                    driver_id: uuid.UUID,
+                                    vehicle_id: uuid.UUID,
+                                    access_token: str,
+                                    user_data = Query(None, include_in_schema=False),
+                                    ) -> dict:
+    
+    try:
+        vehicle = assign_vehicle(db, driver_id, vehicle_id)
+        return response(200, vehicle, "Vehicle assigned to driver successfully")
+    except HTTPException:
+        raise # Let other error pass through this
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
     
     
     

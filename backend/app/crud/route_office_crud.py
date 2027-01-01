@@ -23,6 +23,10 @@ def get_all_route_office(db: Session):
     stmt = Select(RouteOffice)
     return db.execute(stmt).scalars().all()
 
+def get_route_offices_by_route(db: Session, route_id: uuid.UUID):
+    stmt = Select(RouteOffice).where(RouteOffice.route_id == route_id)
+    return db.execute(stmt).scalars().all()
+
 
 # def update_route_office(db: Session, route_id: uuid.UUID, office_id: uuid.UUID, office_sequence: int, distance_km: float):
 #     stmt = update(RouteOffice).where(and_(RouteOffice.route_id == route_id, office_id=office_id)).values(office_sequence=office_sequence, distance_km=distance_km)
